@@ -7,12 +7,12 @@
 # nightlies only, so carry one here until nixpkgs has a release with it.
 { pkgs }:
 let
-  version = "0.1.10-nightly.20261116.4787";
+  version = "0.1.11-nightly.20261119.4928";
   src = pkgs.fetchFromGitHub {
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-K46Lp9oc90zhPnbBB7nzqMjJUJcOxXKmPelzzG76UG4=";
+    hash = "sha256-pdgf+a/oaaOzlHqk8+GmoD123KaEKCRZmN7ILI4ae6c=";
   };
   nixpkgsT3Code = "${pkgs.path}/pkgs/by-name/t3/t3code";
   # Same build the nixpkgs derivation describes, over a different source: keep
@@ -24,7 +24,7 @@ let
       inherit (old) pname pnpmWorkspaces;
       inherit version src;
       fetcherVersion = 5;
-      hash = "sha256-27Ljt2lY4J1Fi3ddVIflPQ5erRqmgaZ8+YBH9fhCLzo=";
+      hash = "sha256-s/vm8Ox4o/AYpNC/amYP1KFWwh7SY5bCmVBuIJn9f/c=";
     };
   });
 in
