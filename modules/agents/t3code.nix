@@ -42,7 +42,28 @@ let
   # absolute path and needs none of them, and none of T3's native providers are
   # enabled on this host, so the wrapper gets what `providers` names and nothing
   # otherwise.
-  t3code = llm.t3code.override { providerPackages = map (name: llm.${name}) cfg.providers; };
+  # Local fork: upstream PR #33683 plus generic ACP v2 subagent support.
+  # Its lockfile differs from the released tag, so the pnpm dependency fetch
+  # is pinned separately from the source tree.
+  t3codeFork = pkgs.fetchFromGitHub {
+    owner = "karitham";
+    repo = "t3code";
+    rev = "51b19102c6074e1464883655df81ece2a59d71a4";
+    hash = "sha256-3To3Ce1aZcMvGjhyLezVYXriTIkJemRTwW5D+Q+a0dE=";
+  };
+  t3codeForkDepsHash = "sha256-/oMaJ6mxUjZUQCAfOQw8dtogS99P3r65+1H25NaO+iI=";
+  t3codeUnwrapped = llm.t3code.passthru.unwrapped.overrideAttrs (old: {
+    src = t3codeFork;
+    pnpmDeps = old.pnpmDeps.overrideAttrs (_: {
+      src = t3codeFork;
+      hash = t3codeForkDepsHash;
+      outputHash = t3codeForkDepsHash;
+    });
+  });
+  t3code = llm.t3code.override {
+    t3code-unwrapped = t3codeUnwrapped;
+    providerPackages = map (name: llm.${name}) cfg.providers;
+  };
 
   # A home links only the `out` output of a package, so an app host gets both
   # outputs joined back into the one prefix nixpkgs' own t3code has.

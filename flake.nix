@@ -53,7 +53,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     albedo = {
-      url = "git+https://tangled.org/okami.mom/albedo";
+      url = "git+https://tangled.org/karitham.dev/albedo?ref=acp-v2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # The agent CLIs, T3 Code among them, rebuilt daily into cache.numtide.com.
