@@ -6,7 +6,7 @@
   dev.albedo.enable = true;
   # Same shape as ozen: the daemon keeps the threads alive while the app is
   # closed and answers the tailnet. The app here is a client of it, not the
-  # owner of its home.
+  # owner of its home. Both binaries come from llm-agents' t3code.
   dev.t3code = {
     enable = true;
     appLocalEnvironment = false;

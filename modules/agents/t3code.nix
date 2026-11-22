@@ -2,8 +2,19 @@
 # ships (`t3code-desktop`). home-manager has the module (`programs.t3code`,
 # which owns the settings files and the headless server unit); this is the thin
 # wrapper for what this repository decides for it: the daemon other devices
-# pair with, the albedo ACP provider configured statically, and a server-only
-# package for machines that have no app (../../pkgs/t3code-server).
+# pair with, the albedo ACP provider configured statically, and which build the
+# two binaries come from.
+#
+# They come from numtide/llm-agents.nix (flake input `llm-agents`), which
+# packages the agent CLIs and rebuilds them daily into cache.numtide.com. Its
+# t3code tracks upstream releases (0.1.11 closes the ACP compaction gap that
+# made the local nightly necessary), and it ships the CLI/server as `out` and
+# the Electron app as `desktop`, so a machine that only serves other devices
+# takes `out` and leaves Electron out of the closure.
+#
+# The input deliberately keeps its own nixpkgs: llm-agents builds against the
+# revision it pins, and that is the combination its cache holds. Following this
+# flake's nixpkgs would turn every package into a source build.
 #
 # Albedo joins as a local ACP command (`albedo acp`, see ./albedo.nix). The
 # provider instance is written into settings.json by activation, and the
@@ -17,14 +28,34 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
   cfg = config.dev.t3code;
   daemon = cfg.daemon;
 
-  # The app package also carries Electron and wraps `t3` with the provider CLIs
-  # it drives; a machine that only serves other devices takes the server alone.
+  llm = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
+  # llm-agents wraps `t3` with the provider CLIs it drives, five packages and
+  # about 2.5 GiB unpacked by default. An ACP provider such as albedo carries an
+  # absolute path and needs none of them, and none of T3's native providers are
+  # enabled on this host, so the wrapper gets what `providers` names and nothing
+  # otherwise.
+  t3code = llm.t3code.override { providerPackages = map (name: llm.${name}) cfg.providers; };
+
+  # A home links only the `out` output of a package, so an app host gets both
+  # outputs joined back into the one prefix nixpkgs' own t3code has.
+  appPackage = pkgs.symlinkJoin {
+    name = "t3code-${t3code.version}";
+    paths = [
+      t3code.out
+      t3code.desktop
+    ];
+  };
+
+  # The app package also carries Electron and the app's own native helpers; a
+  # machine that only serves other devices needs the server alone.
   package = if cfg.enable then cfg.package else daemon.package;
 
   acpInstances = lib.mapAttrs (_: agent: {
@@ -44,9 +75,24 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../../pkgs/t3code-nightly/package.nix { };
-      defaultText = lib.literalExpression "pkgs.callPackage ../../pkgs/t3code-nightly/package.nix { }";
+      default = appPackage;
+      defaultText = lib.literalExpression "llm-agents' t3code with both outputs joined";
       description = "The desktop app and CLI to install for the client.";
+    };
+
+    providers = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "opencode"
+        "codex"
+      ];
+      description = ''
+        `llm-agents` packages to put on t3code's PATH as provider CLIs, by
+        catalogue name. T3's ACP providers (albedo) take an absolute path and
+        need none; every entry here adds a CLI to the closure, and the default
+        of none keeps out the ~2.5 GiB llm-agents otherwise installs.
+      '';
     };
 
     userSettings = lib.mkOption {
@@ -123,12 +169,11 @@ in
 
       package = lib.mkOption {
         type = lib.types.package;
-        default = pkgs.callPackage ../../pkgs/t3code-nightly/package.nix { };
-        defaultText = lib.literalExpression "pkgs.callPackage ../../pkgs/t3code-nightly/package.nix { }";
+        default = t3code.out;
+        defaultText = lib.literalExpression "llm-agents' t3code, the server output";
         description = ''
-          What the unit runs when no app is installed. On a machine that only
-          serves other devices, point this at `pkgs.t3code-server`
-          (../../pkgs/t3code-server) to leave Electron out of the closure.
+          What the unit runs when no app is installed: the CLI and the server,
+          without the app's Electron closure.
         '';
       };
 
@@ -158,6 +203,15 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf (cfg.enable || daemon.enable) {
+      assertions = [
+        {
+          assertion = lib.all (name: llm ? ${name}) cfg.providers;
+          message = "dev.t3code.providers names packages llm-agents does not build: ${
+            lib.concatStringsSep ", " (lib.filter (name: !(llm ? ${name})) cfg.providers)
+          }.";
+        }
+      ];
+
       programs.t3code = {
         enable = true;
         inherit package;
