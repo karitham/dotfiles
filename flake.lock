@@ -16,17 +16,18 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795541692,
-        "narHash": "sha256-hYBW8JFMFOd/GBebcuzIR5i3N7pCZnBGSC0uQAkDtLo=",
-        "ref": "refs/heads/main",
-        "rev": "066dca774764e5decf58cc0ee992bcd7144789fb",
-        "revCount": 3404,
+        "lastModified": 1795564296,
+        "narHash": "sha256-aAKiop74BshTvt5zxuS/XAT5K9RON0SJxd+jVDwf2B4=",
+        "ref": "lsp",
+        "rev": "89f4f916ed76bac0a731585810793d66fd592dfb",
+        "revCount": 3407,
         "type": "git",
-        "url": "https://tangled.org/okami.mom/albedo"
+        "url": "https://tangled.org/karitham.dev/albedo"
       },
       "original": {
+        "ref": "lsp",
         "type": "git",
-        "url": "https://tangled.org/okami.mom/albedo"
+        "url": "https://tangled.org/karitham.dev/albedo"
       }
     },
     "bun2nix": {
@@ -511,7 +512,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
+    "nixpkgs_2": {
       "locked": {
         "lastModified": 1795234589,
         "narHash": "sha256-pAEASBc6wof0S58XcSEdZoQ2iFQDkCnZwH+wFLrkd1Q=",
@@ -524,7 +525,7 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
       }
     },
-    "nixpkgs_4": {
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1795234589,
         "narHash": "sha256-pAEASBc6wof0S58XcSEdZoQ2iFQDkCnZwH+wFLrkd1Q=",
@@ -539,7 +540,7 @@
     },
     "noctalia": {
       "inputs": {
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": "nixpkgs_3"
       },
       "locked": {
         "lastModified": 1795380300,
@@ -642,7 +643,7 @@
         "lanzaboote": "lanzaboote",
         "niri": "niri",
         "nixos-wsl": "nixos-wsl",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_2",
         "noctalia": "noctalia",
         "sops-nix": "sops-nix",
         "ssh-keys": "ssh-keys"
