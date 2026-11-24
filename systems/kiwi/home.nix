@@ -1,6 +1,4 @@
 { lib, ... }: {
-  imports = [ ./handy.nix ];
-
   desktop.noctalia.enable = true;
 
   dev.albedo.enable = true;
