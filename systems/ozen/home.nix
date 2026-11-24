@@ -10,13 +10,4 @@
   dev.agents.attachBrowser = "/mnt/c/Users/kar/AppData/Local/imput/Helium/User Data/DevToolsActivePort";
   dev.gallant.local.enable = true;
   dev.albedo.enable = true;
-
-  # The daemon the phone and the other machines pair with: it keeps running
-  # after the desktop app closes, and answers on the tailnet. This machine has
-  # no desktop app, so the module takes llm-agents' server output and leaves
-  # the app's Electron closure out (32 GiB against a couple of GiB).
-  dev.t3code.daemon = {
-    enable = true;
-    expose = true;
-  };
 }

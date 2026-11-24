@@ -4,7 +4,6 @@
   desktop.noctalia.enable = true;
 
   dev.albedo.enable = true;
-  services.albedo.web.enable = true;
 
   # dev.gallant.local = {
   #   enable = true;

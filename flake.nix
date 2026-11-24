@@ -53,15 +53,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     albedo = {
-      url = "git+https://tangled.org/karitham.dev/albedo?ref=acp-v2";
+      url = "git+https://tangled.org/okami.mom/albedo";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # The agent CLIs, T3 Code among them, rebuilt daily into cache.numtide.com.
-    # No `nixpkgs.follows`: llm-agents builds against the revision it pins, and
-    # that is the combination its cache holds. Following this flake's nixpkgs
-    # would turn every package into a source build instead.
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
     };
     handy = {
       url = "github:cjpais/handy";
@@ -94,7 +87,6 @@
       "https://nix-cache.karitham.dev/dotfiles"
       "https://noctalia.cachix.org"
       "https://handy-computer.cachix.org"
-      "https://cache.numtide.com"
     ];
     extra-trusted-public-keys = [
       "helix.cachix.org-1:ejp9KQpR1FBI2onstMQ34yogDm4OgU2ru6lIwPvuCVs="
@@ -102,7 +94,6 @@
       "dotfiles:1EQBeGcPmLGKAW4WxYGfyyKOVI4rd/hM58QnIPQdMGI="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "handy-computer.cachix.org-1:Sihzctn6DC0CJM5QeL+9nBEL3CL8c33m777C+eIv748="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
   };
 }

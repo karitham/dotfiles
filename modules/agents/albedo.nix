@@ -38,6 +38,12 @@ in
     services.albedo = {
       enable = true;
       enableMcpIntegration = true;
+
+      # Every host that runs the agent also serves it: the web gateway is how
+      # a phone or another machine reaches this daemon, over whichever network
+      # albedo web picks by itself (the tailnet, when there is one). A host
+      # that should stay local sets this false.
+      web.enable = lib.mkDefault true;
     };
 
     # The daemon reads its environment once, at exec: a shell that has the
