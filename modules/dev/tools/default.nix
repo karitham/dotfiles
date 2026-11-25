@@ -4,18 +4,6 @@
   pkgs,
   ...
 }:
-let
-  scripts = lib.pipe ./scripts [
-    builtins.readDir
-    (lib.mapAttrsToList (
-      name: type: {
-        name = "bin/${lib.removeSuffix ".nu" name}";
-        path = ./scripts + "/${name}";
-      }
-    ))
-    (pkgs.linkFarm "dev-tools-scripts")
-  ];
-in
 {
   config = lib.mkIf config.dev.enable {
     home.packages = [
@@ -25,7 +13,6 @@ in
       pkgs.fd
       pkgs.uutils-coreutils-noprefix
       pkgs.libnotify
-      scripts
     ];
 
     programs = {
