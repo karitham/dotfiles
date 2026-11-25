@@ -16,11 +16,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795564296,
-        "narHash": "sha256-aAKiop74BshTvt5zxuS/XAT5K9RON0SJxd+jVDwf2B4=",
+        "lastModified": 1795600748,
+        "narHash": "sha256-Wz1xBzkrbcOMgiOCAPm/WX3Y6G/dw0fKcwRHAYIFXB0=",
         "ref": "lsp",
-        "rev": "89f4f916ed76bac0a731585810793d66fd592dfb",
-        "revCount": 3407,
+        "rev": "e359dfcdc3ca6dccac139c5572527fe09383f0a1",
+        "revCount": 3415,
         "type": "git",
         "url": "https://tangled.org/karitham.dev/albedo"
       },

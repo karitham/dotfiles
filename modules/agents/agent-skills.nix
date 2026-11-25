@@ -9,12 +9,6 @@ pkgs.symlinkJoin {
   name = "agent-skills";
   paths = [
     ./skills
-    (pkgs.linkFarm "tuicr-skill" [
-      {
-        name = "tuicr/SKILL.md";
-        path = ../dev/tools/tuicr/SKILL.md;
-      }
-    ])
     # GoogleChrome's Modern Web Guidance is built as a skill directory rather
     # than vendored (../../pkgs/modern-web-guidance): it carries the guides it
     # reads and the CLI its SKILL.md runs, so it needs no PATH entry.

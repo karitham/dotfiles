@@ -46,7 +46,6 @@ in
   imports = [
     ./direnv.nix
     ./gallant.nix
-    ./tuicr.nix
     ./vale.nix
   ];
 }
