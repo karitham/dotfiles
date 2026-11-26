@@ -23,6 +23,23 @@
           "panel-toggle"
           "launcher"
         ];
+
+        # Captures go through Noctalia's own tooling instead of niri's
+        # screenshot action and the slurp/grim/satty pipeline. Mod+S selects a
+        # region and delivers it to the clipboard; Mod+Shift+S opens the
+        # annotation editor on the region first. [shell.screenshot] keeps both
+        # out of the filesystem.
+        "Mod+S".action.spawn = [
+          (lib.getExe config.programs.noctalia.package)
+          "msg"
+          "screenshot-region"
+        ];
+        "Mod+Shift+S".action.spawn = [
+          (lib.getExe config.programs.noctalia.package)
+          "msg"
+          "screenshot-region"
+          "--annotate"
+        ];
       };
     };
 
@@ -84,6 +101,15 @@
           font_family = "Lexend";
           offline_mode = true;
           password_style = "random";
+
+          # Clipboard-first captures: nothing is written to disk unless Save is
+          # pressed in the annotation editor, which uses this folder, the
+          # default filename pattern and PNG.
+          screenshot = {
+            save_to_file = false;
+            copy_to_clipboard = true;
+            directory = "${config.home.homeDirectory}/Pictures/Screenshots";
+          };
         };
 
         theme = {
