@@ -10,7 +10,6 @@ in
 {
   options.desktop = {
     enable = mkEnableOption "desktop tools";
-    noctalia.enable = mkEnableOption "Noctalia shell";
 
     wallpaper.image = mkOption {
       default = pkgs.fetchurl {
@@ -35,9 +34,8 @@ in
     };
   };
 
-  # Noctalia replaces the waybar/hyprlock/wallpaper/notification/launcher
-  # stack when enabled; individual components derive their activation from
-  # these two options at their point of use.
+  # Noctalia owns the bar, launcher, notifications, lock screen and wallpaper;
+  # each component derives its activation from desktop.enable alone.
   config.desktop.enable = mkDefault true;
 
   imports = [

@@ -7,7 +7,7 @@
 {
   imports = [ inputs.noctalia.homeModules.default ];
 
-  config = lib.mkIf config.desktop.noctalia.enable {
+  config = lib.mkIf config.desktop.enable {
     qt = {
       enable = true;
       style.name = "kvantum";

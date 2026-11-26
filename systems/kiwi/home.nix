@@ -1,6 +1,4 @@
-{ lib, ... }: {
-  desktop.noctalia.enable = true;
-
+{ ... }: {
   dev.albedo.enable = true;
 
   # dev.gallant.local = {
@@ -8,6 +6,4 @@
   #   gpuLayers = 99;
   #   package = pkgs.callPackage ../../pkgs/llama-cpp-d1/package.nix { vulkanSupport = true; };
   # };
-
-  programs.waybar.settings.mainBar.battery.bat = lib.mkForce "BAT0";
 }
