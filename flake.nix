@@ -53,7 +53,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     albedo = {
-      url = "git+https://tangled.org/okami.mom/albedo";
+      url = "git+https://tangled.org/karitham.dev/albedo?ref=feat/home-tailnet-https";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     helium = {

@@ -40,10 +40,17 @@ in
       enableMcpIntegration = true;
 
       # Every host that runs the agent also serves it: the web gateway is how
-      # a phone or another machine reaches this daemon, over whichever network
-      # albedo web picks by itself (the tailnet, when there is one). A host
-      # that should stay local sets this false.
-      web.enable = lib.mkDefault true;
+      # a phone or another machine reaches this daemon. It listens on loopback
+      # alone and tailscale serve publishes it on the machine's MagicDNS name,
+      # so the browser gets an https origin (notifications and the clipboard
+      # need one) and nothing else can reach the listener. HTTPS certificates
+      # have to be on for the tailnet. A host without a tailnet sets this false
+      # and shrinks bindURL/allowedNetworks to whatever it should serve.
+      web = {
+        enable = lib.mkDefault true;
+        bindURL = lib.mkDefault "http://127.0.0.1:4317";
+        tailnetHttps = lib.mkDefault true;
+      };
     };
 
     # The daemon reads its environment once, at exec: a shell that has the
