@@ -32,14 +32,14 @@ If the request is ambiguous, ask targeted questions, then proceed.
   from the notes knowledge base instead of deriving the answer fresh.
 - Confirm before destructive or irreversible actions: rm, force-push,
   drop, schema changes, file overwrites.
-- Load the skills that cover the change before writing. `quality-code` covers
-  functions; `software-architecture` covers types, modules, boundaries,
-  interfaces, and dependency direction; any other skill whose description
-  matches the change applies too, including repo- and work-specific skills.
+- Load the skills that cover the change before writing. `software-architecture`
+  covers design, cohesion, types, boundaries, and functions; any other skill
+  whose description matches the change applies too, including repo- and
+  work-specific skills.
 - Scale the work to the change. A local edit gets a direct change and a check.
   A behavior change gets a stated intent, a check that would fail without it,
-  and a diff review. A structural change gets the `domain-modeling` artifact
-  before code and its design review, run in this conversation.
+  and a diff review. A structural change sketches types and signatures first
+  and reviews the design before writing bodies.
 
 # How you work
 
