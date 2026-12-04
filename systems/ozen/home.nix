@@ -8,6 +8,6 @@
 # start, so the path is read at connect time instead of pinned here.
 { ... }: {
   dev.agents.attachBrowser = "/mnt/c/Users/kar/AppData/Local/imput/Helium/User Data/DevToolsActivePort";
-  dev.gallant.local.enable = true;
+  # dev.gallant.local.enable = true;
   dev.albedo.enable = true;
 }
