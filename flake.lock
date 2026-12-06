@@ -16,18 +16,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796206017,
-        "narHash": "sha256-K4xEcowhVSKi7nD8mESXDztLEQchKayPI18jpvx2DAo=",
-        "ref": "feat/home-tailnet-https",
-        "rev": "3f5032cd806fed4bb322afdad2d514055856ba50",
-        "revCount": 3836,
+        "lastModified": 1796537442,
+        "narHash": "sha256-0iOh+YWAQRgzX3U6amfoI8rMX1jWZAUm2p+EQUgXpWA=",
+        "ref": "refs/heads/main",
+        "rev": "c398aa583ca4f1b8cc4af78ec66d8477198c0b7b",
+        "revCount": 3982,
         "type": "git",
-        "url": "https://tangled.org/karitham.dev/albedo"
+        "url": "https://tangled.org/okami.mom/albedo"
       },
       "original": {
-        "ref": "feat/home-tailnet-https",
         "type": "git",
-        "url": "https://tangled.org/karitham.dev/albedo"
+        "url": "https://tangled.org/okami.mom/albedo"
       }
     },
     "catppuccin": {
@@ -669,13 +668,19 @@
     "usage-core": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-dKjqffpCenUg0nKEiAepCfRsQxRk5odins7AR+1CA0c=",
-        "type": "file",
-        "url": "https://api.next.tangled.org/xrpc/org.tangled.temp.git.getArchive?repo=did%3Aplc%3A2lf7buutfnfcucljnmaypf7u&ref=3951be3&format=tar.gz&prefix=provide-usage-main"
+        "lastModified": 1791930678,
+        "narHash": "sha256-IugYHRlY/Vq7cKtHXwwxW/PoThNUaCEl5ypKv1ZGgoc=",
+        "ref": "main",
+        "rev": "3951be35ff0309ca6fc53253af556406a9553b15",
+        "revCount": 13,
+        "type": "git",
+        "url": "https://tangled.org/ptr.pet/provide-usage"
       },
       "original": {
-        "type": "file",
-        "url": "https://api.next.tangled.org/xrpc/org.tangled.temp.git.getArchive?repo=did%3Aplc%3A2lf7buutfnfcucljnmaypf7u&ref=3951be3&format=tar.gz&prefix=provide-usage-main"
+        "ref": "main",
+        "rev": "3951be35ff0309ca6fc53253af556406a9553b15",
+        "type": "git",
+        "url": "https://tangled.org/ptr.pet/provide-usage"
       }
     },
     "utils": {
