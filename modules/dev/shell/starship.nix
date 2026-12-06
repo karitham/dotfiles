@@ -20,6 +20,11 @@
         ];
         nix_shell = {
           format = "[$symbol]($style)";
+          # No U+FE0F after the snowflake: nu/reedline and zellij measure the
+          # emoji-presentation `❄️` as two cells, wezterm measures the grapheme
+          # as one, and the prompt line ends up shifted. `❄` is one cell in all
+          # three.
+          symbol = "❄ ";
         };
         custom = {
           jj = {
