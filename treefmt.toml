@@ -10,6 +10,9 @@ includes = ["*.nu"]
 [formatter.md]
 command = "oxfmt"
 includes = ["*md"]
+# Rex compares this file byte for byte (`rex skill status`), and the formatter's
+# blank line after the frontmatter is enough to make it "outdated".
+excludes = ["modules/agents/skills/rex/SKILL.md"]
 
 [formatter.json]
 command = "oxfmt"

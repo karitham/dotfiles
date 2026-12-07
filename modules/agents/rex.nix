@@ -37,6 +37,15 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Rex's agent skill, vendored instead of installed by `rex skill setup`:
+    # modules/agents/skills/rex/SKILL.md is byte-identical to the stub that
+    # command writes (Rex 1.0.1, stub version 2), and ./skills.nix already links
+    # that tree into ~/.agents/skills for every agent. The stub carries no
+    # commands, only "run `rex __internal skill` and follow it", so it keeps
+    # describing the installed CLI as Rex is upgraded. Refresh the copy if Rex
+    # bumps its stub version: `HOME=$(mktemp -d) rex skill setup --agent codex`
+    # writes the current one. Because it is not installed by Rex, `rex skill
+    # setup --force` would overwrite the link; a switch puts it back.
     programs.rex = {
       enable = true;
 
