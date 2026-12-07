@@ -1,6 +1,11 @@
 { ... }: {
   dev.albedo.enable = true;
 
+  dev.rex = {
+    enable = true;
+    tailnetName = "kiwi-rex";
+  };
+
   # dev.gallant.local = {
   #   enable = true;
   #   gpuLayers = 99;

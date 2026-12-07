@@ -56,6 +56,8 @@
       url = "git+https://tangled.org/karitham.dev/albedo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Prebuilt Rex; it ships the home-manager module modules/agents/rex.nix uses.
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     helium = {
       url = "github:schembriaiden/helium-browser-nix-flake";
       inputs.nixpkgs.follows = "nixpkgs";

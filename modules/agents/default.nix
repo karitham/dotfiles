@@ -8,6 +8,7 @@
     ./albedo.nix
     ./mcp.nix
     ./opencode.nix
+    ./rex.nix
     ./skills.nix
   ];
 }

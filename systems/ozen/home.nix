@@ -10,4 +10,14 @@
   dev.agents.attachBrowser = "/mnt/c/Users/kar/AppData/Local/imput/Helium/User Data/DevToolsActivePort";
   # dev.gallant.local.enable = true;
   dev.albedo.enable = true;
+
+  dev.rex = {
+    enable = true;
+    tailnetName = "ozen-rex";
+  };
+
+  # eth1 under WSL's mirrored networking carries an MTU of 1280, below the 1360
+  # bytes a Tailscale WireGuard packet needs, so the node's connections would
+  # fragment and stall. tsnet reads TS_DEBUG_MTU.
+  services.rex.environment.TS_DEBUG_MTU = "1200";
 }
