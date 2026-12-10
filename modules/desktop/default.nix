@@ -33,5 +33,9 @@
       self.homeModules.desktop
       self.homeModules.dev
     ];
+
+    # One override point: the NixOS fonts.mono stack drives both
+    # fontconfig and the HM-side Ghostty font-family.
+    fonts.mono = config.fonts.mono;
   };
 }

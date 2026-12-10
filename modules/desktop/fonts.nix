@@ -5,19 +5,12 @@
   ...
 }:
 {
-  options.fonts = {
-    mono = lib.mkOption {
-      type = lib.types.str;
-      # default = "Lilex Nerd Font Medium";
-      # default = "MonaspiceNe Nerd Font Propo";
-      default = "TX-02";
-      description = "Global mono font";
-    };
-  };
+  imports = [ ./font-options.nix ];
 
   config = lib.mkIf config.desktop.enable {
     fonts = {
       packages = with pkgs; [
+        ioskeley-mono.term-nf
         lexend
         nerd-fonts.jetbrains-mono
         nerd-fonts.lilex
@@ -30,12 +23,7 @@
       fontconfig = {
         useEmbeddedBitmaps = true;
         defaultFonts = {
-          monospace = [
-            config.fonts.mono
-            "MonaspiceNe Nerd Font Propo"
-            "JetBrainsMono Nerd Font"
-            "Noto Color Emoji"
-          ];
+          monospace = config.fonts.mono;
           sansSerif = [
             "Lexend"
             "Noto Color Emoji"

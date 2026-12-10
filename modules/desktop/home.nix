@@ -26,19 +26,12 @@ in
     };
   };
 
-  options.fonts = {
-    mono = mkOption {
-      type = types.str;
-      default = "TX-02";
-      description = "Global mono font for HM modules";
-    };
-  };
-
   # Noctalia owns the bar, launcher, notifications, lock screen and wallpaper;
   # each component derives its activation from desktop.enable alone.
   config.desktop.enable = mkDefault true;
 
   imports = [
+    ./font-options.nix
     ./wm
     ./terminal
     ./audio
