@@ -17,17 +17,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796876054,
-        "narHash": "sha256-udNkwq7UiuZqOA47ZY7SCJqc1cQ+gm2kFj4p3HyTODQ=",
+        "lastModified": 1796982037,
+        "narHash": "sha256-rUV4x3uRHixjbah7CP6FUcGo+VHQHVbLoiW1bxwJaIU=",
         "ref": "refs/heads/main",
-        "rev": "c996b57d9203596c577daefc08439e3e7a78a397",
-        "revCount": 4440,
+        "rev": "4805f908bd68433ab400996fc4615fc6e7ddb7bf",
+        "revCount": 4482,
         "type": "git",
-        "url": "https://tangled.org/okami.mom/albedo"
+        "url": "https://tangled.org/karitham.dev/albedo"
       },
       "original": {
         "type": "git",
-        "url": "https://tangled.org/okami.mom/albedo"
+        "url": "https://tangled.org/karitham.dev/albedo"
       }
     },
     "catppuccin": {
@@ -715,16 +715,16 @@
     "tg": {
       "flake": false,
       "locked": {
-        "lastModified": 1794757549,
-        "narHash": "sha256-QrNwRdvfpVeG1Y3Scr9ZxwWCvdyLayyUMYCNWV6a+V4=",
-        "ref": "refs/tags/v0.10.0",
-        "rev": "9e37dcfee7baf146cfbdc99ca19c29a3aa1e9936",
-        "revCount": 208,
+        "lastModified": 1796927581,
+        "narHash": "sha256-f9jfk1e7V4NRlfeh3KVgtbYdK++hQA72FmeQJMlBLTc=",
+        "ref": "refs/tags/v0.11.0",
+        "rev": "eef2136022568791bcc31af0383cabacf96c7d95",
+        "revCount": 241,
         "type": "git",
         "url": "https://tangled.org/aly.codes/tg"
       },
       "original": {
-        "ref": "refs/tags/v0.10.0",
+        "ref": "refs/tags/v0.11.0",
         "type": "git",
         "url": "https://tangled.org/aly.codes/tg"
       }
