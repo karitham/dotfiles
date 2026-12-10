@@ -4,6 +4,10 @@
     efiSupport = true;
     efiInstallAsRemovable = true;
     device = "nodev";
+    # /boot is a 106M ESP and each kernel+initrd pair is ~42M, while the
+    # installer copies the new pair before pruning the old one. Keeping more
+    # than the newest generation there runs out of space every other switch.
+    configurationLimit = 1;
   };
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/1FC5-9E05";
