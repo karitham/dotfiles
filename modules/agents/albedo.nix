@@ -98,6 +98,15 @@ in
       ''
     );
 
+    # The direct persona: the shared persona core (./persona/core.md,
+    # also the body of OpenCode's pair agent) plus the generic Albedo
+    # models tail, kept here so a rebuild carries it; the daemon imports
+    # it from the conventional personas directory on reload. The
+    # upf-specific direct persona stays local to this machine and is
+    # not managed here.
+    home.file.".albedo/personas/direct.md".text =
+      builtins.readFile ./persona/core.md + "\n" + builtins.readFile ./albedo/personas/direct-models.md;
+
     # Exa reads its key from creds.json rather than from the environment, and
     # creds.json is albedo's own file (the module only manages the settings
     # documents), so the key from the decrypted secrets is copied in. A subshell,

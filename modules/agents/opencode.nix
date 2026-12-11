@@ -16,6 +16,25 @@ let
   # where sops can't decrypt.
   opencodeEnvFile = config.dev.agents.envFile;
 
+  # The shared persona core: pair's body here, and (plus a models tail)
+  # Albedo's direct persona. One voice in both harnesses; edit the core
+  # in ./persona/core.md, never copy it into a harness-specific file.
+  personaCore = builtins.readFile ./persona/core.md;
+
+  pairAgent = ''
+    ---
+    description: >
+      Pair-programming agent. Works from the code and the evidence: models the
+      change, makes the smallest change that fits, verifies it, and reviews the
+      diff before calling it done.
+    mode: primary
+    permission:
+      "*": allow
+      "todo*": deny
+    ---
+  ''
+  + personaCore;
+
   sliceName = "opencode.slice";
 
   # systemd-run has to hand off the real binary on the same exec line; as a
@@ -181,7 +200,16 @@ in
           lib.filterAttrs (n: v: v == "regular" && lib.hasSuffix ".md" n) (builtins.readDir ./opencode/commands)
         )
       );
-      agents = ./opencode/agents;
+      # Every agent file under ./opencode/agents, plus pair composed
+      # above from the shared persona core (its file no longer lives in
+      # that directory; pairAgent in the let block is the only pair).
+      agents =
+        (lib.mapAttrs' (name: _: lib.nameValuePair (lib.removeSuffix ".md" name) (./opencode/agents + "/${name}")) (
+          lib.filterAttrs (n: v: v == "regular" && lib.hasSuffix ".md" n) (builtins.readDir ./opencode/agents)
+        ))
+        // {
+          pair = pairAgent;
+        };
       cli = {
         theme.name = cfg.theme;
       };
