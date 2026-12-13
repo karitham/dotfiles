@@ -5,6 +5,9 @@
   nixpkgs.hostPlatform = "x86_64-linux";
   wsl.useWindowsDriver = true;
 
+  # Emulated aarch64 builds (wakuna image) via qemu-user + binfmt.
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
   programs = {
     ssh.startAgent = true;
     nix-ld.enable = true;
