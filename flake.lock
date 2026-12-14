@@ -17,17 +17,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797008568,
-        "narHash": "sha256-a4wmTDYoeiUTM+ZEdtvl2biBp4FPF4QinyfxMUWdGEc=",
+        "lastModified": 1797225039,
+        "narHash": "sha256-HeOjK7c2Azb1m6OHY2kaH97aORGo7i61o5QysQ8XaQo=",
         "ref": "refs/heads/main",
-        "rev": "eb2821ea4f21c2be2335b99087e796243a55bf62",
-        "revCount": 4496,
+        "rev": "e3f4641831c8ad1194a778a64bfba3d66f37125c",
+        "revCount": 4559,
         "type": "git",
-        "url": "https://tangled.org/karitham.dev/albedo"
+        "url": "https://tangled.org/okami.mom/albedo"
       },
       "original": {
         "type": "git",
-        "url": "https://tangled.org/karitham.dev/albedo"
+        "url": "https://tangled.org/okami.mom/albedo"
       }
     },
     "catppuccin": {
@@ -182,11 +182,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1796901829,
-        "narHash": "sha256-V5gqPXJcPYIBwEVB6NWU9qYQIXgS5Q3pohCDPkKuiqM=",
+        "lastModified": 1796983410,
+        "narHash": "sha256-CD0mapqB8+KV09PjqG447+4SVVroYr42o04B1sIIm14=",
         "owner": "schembriaiden",
         "repo": "helium-browser-nix-flake",
-        "rev": "7810311b5738bc2450752444ec8a1447fa6fa512",
+        "rev": "7f83f596613003e1ab4c2d5e9fda4dbf1de7ed2b",
         "type": "github"
       },
       "original": {
