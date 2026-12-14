@@ -53,7 +53,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     albedo = {
-      url = "git+https://tangled.org/okami.mom/albedo";
+      url = "git+https://tangled.org/karitham.dev/albedo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Prebuilt Rex; it ships the home-manager module modules/agents/rex.nix uses.
