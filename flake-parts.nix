@@ -118,11 +118,9 @@
               ++ lib.optionals (host.class == "desktop") [
                 self.homeModules.desktop
                 inputs.niri.homeModules.niri
-                # The niri HM module validates settings with
-                # programs.niri.package, which otherwise defaults to
-                # nixpkgs niri here and forces a source build. The NixOS
-                # path overrides this in modules/desktop/desktop.nix.
-                { programs.niri.package = inputs'.niri.packages.niri-unstable; }
+                # Validate niri's config against the same cached nixpkgs
+                # package as the NixOS desktop module (desktop.nix).
+                { programs.niri.package = pkgs.niri; }
               ]
               ++ lib.optionals (host.class == "wsl") [
                 # No systemd user manager to host opencode.slice.

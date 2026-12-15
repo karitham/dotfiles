@@ -9,12 +9,13 @@
 
   config = lib.mkIf config.desktop.enable {
     fonts = {
+      # niri-flake sets this true with mkDefault; keep the default font set out.
+      enableDefaultPackages = false;
+
       packages = with pkgs; [
         ioskeley-mono.term-nf
         lexend
         nerd-fonts.jetbrains-mono
-        nerd-fonts.lilex
-        nerd-fonts.monaspace
         noto-fonts
         noto-fonts-cjk-sans
         noto-fonts-color-emoji

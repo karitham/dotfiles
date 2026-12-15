@@ -34,7 +34,6 @@ in
     ./font-options.nix
     ./wm
     ./terminal
-    ./audio
     ./apps
   ];
 }
