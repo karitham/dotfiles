@@ -24,11 +24,7 @@
       # albedo's config and skills for an install home-manager does not manage:
       # the image the infra repo builds carries both
       # (modules/agents/albedo-config.nix).
-      albedoInstall = import ./modules/agents/albedo-config.nix {
-        inherit lib pkgs self';
-        # The image this feeds has no browser for the DevTools server to drive.
-        without = [ "chrome-devtools" ];
-      };
+      albedoInstall = import ./modules/agents/albedo-config.nix { inherit lib pkgs self'; };
     in
     {
       packages =

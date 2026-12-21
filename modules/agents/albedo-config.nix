@@ -1,21 +1,15 @@
-# What albedo needs where home-manager does not run: the MCP servers every agent
-# shares (./servers.nix) rendered into its extensions.json, the shared skills, and
-# the script that installs both into a home. The flake exposes the pair as
-# .#albedo-config and .#albedo-seed; the image built in the infra repo carries
-# them and seeds its home volume before the daemon starts.
+# Image config for hosts without home-manager: MCP servers (./servers.nix)
+# and shared skills, installed by the seed script. Exposed as
+# .#albedo-config and .#albedo-seed; the infra image carries both.
 {
   lib,
   pkgs,
   self',
-  # Servers the target cannot run at all, left out of its config rather than
-  # carried switched off: the chrome-devtools MCP drives a browser, so an image
-  # without one has no use for its 284 MiB of dependencies.
-  without ? [ ],
 }:
 let
   render = import ./lib.nix { inherit lib; };
 
-  servers = removeAttrs (import ./servers.nix { inherit lib pkgs self'; }) without;
+  servers = import ./servers.nix { inherit lib; };
 
   skills = import ./agent-skills.nix { inherit pkgs self'; };
 
@@ -26,7 +20,7 @@ let
     }
   );
 
-  # etc/albedo, so `contents = [ albedo-config ]` in an image lands it at
+  # etc/albedo, so `contents = [ albedo-config ]` lands it at
   # /etc/albedo without renaming anything.
   config = pkgs.runCommandLocal "albedo-config" { } ''
     mkdir -p $out/etc/albedo

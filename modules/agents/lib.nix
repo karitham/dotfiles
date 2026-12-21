@@ -1,7 +1,5 @@
-# Albedo's own shape for the shared servers (./servers.nix), for a home that no
-# home-manager runs in (./albedo-config.nix). A home-manager home needs none of
-# it: albedo's module reads the same servers from `programs.mcp.servers` and
-# makes the same translation.
+# Albedo's shape for the shared servers (./servers.nix) where home-manager
+# does not run (./albedo-config.nix).
 { lib }:
 let
   # A token named inside the header, as every other client spells it. Albedo has
