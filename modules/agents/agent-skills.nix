@@ -18,5 +18,13 @@ pkgs.symlinkJoin {
         path = self'.packages.modern-web-guidance;
       }
     ])
+    # write-for-humans is fetched from Tangled (pkgs/write-for-humans) and laid
+    # out as a skill directory, so it lands here the same way.
+    (pkgs.linkFarm "write-for-humans-skill" [
+      {
+        name = "write-for-humans";
+        path = self'.packages.write-for-humans;
+      }
+    ])
   ];
 }
