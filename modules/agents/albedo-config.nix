@@ -1,6 +1,6 @@
-# Image config for hosts without home-manager: MCP servers (./servers.nix)
-# and shared skills, installed by the seed script. Exposed as
-# .#albedo-config and .#albedo-seed; the infra image carries both.
+# Provides Albedo's configuration and skills for hosts that do not use
+# home-manager. The seed script installs both into a home directory. The
+# infrastructure image includes both packages.
 {
   lib,
   pkgs,
@@ -20,8 +20,8 @@ let
     }
   );
 
-  # etc/albedo, so `contents = [ albedo-config ]` lands it at
-  # /etc/albedo without renaming anything.
+  # Puts the files under etc/albedo. An image that includes this package
+  # in its contents receives them under /etc/albedo.
   config = pkgs.runCommandLocal "albedo-config" { } ''
     mkdir -p $out/etc/albedo
     cp ${fragment} $out/etc/albedo/extensions.json

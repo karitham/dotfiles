@@ -21,9 +21,8 @@
       ...
     }:
     let
-      # albedo's config and skills for an install home-manager does not manage:
-      # the image the infra repo builds carries both
-      # (modules/agents/albedo-config.nix).
+      # This file builds Albedo's configuration and skills for hosts that do not
+      # use home-manager. The infrastructure image includes both packages.
       albedoInstall = import ./modules/agents/albedo-config.nix { inherit lib pkgs self'; };
     in
     {
@@ -61,20 +60,17 @@
       desktop = import ./modules/desktop/nixos.nix;
     };
 
-    # Standalone home-manager configs, one per machine, for fast iteration
-    # (`home-manager switch --flake .#<host>`) without a full nixos-rebuild.
-    # Generated from ./systems/hosts.nix so they stay in lock-step with the
-    # NixOS `home-manager.users` path: same homeModules, same per-host
-    # systems/<host>/home.nix, same tag content.
+    # Generates one standalone home-manager configuration per machine from
+    # hosts.nix. The generated configurations use the same modules, per-host
+    # files, and tags as the NixOS home-manager.users configurations.
     homeConfigurations =
       let
         hosts = import ./systems/hosts.nix;
         homeHosts = lib.filterAttrs (_: h: h.class == "desktop" || h.class == "wsl") hosts;
 
-        # One nixpkgs instantiation per arch, shared by every standalone home
-        # config, instead of re-importing (and re-evaluating) it per host.
-        # Matches the NixOS `nixpkgs.config` (modules/nix.nix) so unfree packages
-        # resolve the same way under `useGlobalPkgs`.
+        # Imports nixpkgs once for each architecture and shares the result across
+        # the standalone home configurations. The settings match modules/nix.nix,
+        # so both paths resolve unfree packages in the same way.
         pkgsByArch = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
           system:
           import inputs.nixpkgs {
@@ -107,23 +103,24 @@
               modules = [
                 self.homeModules.common
                 self.homeModules.dev
-                # HM's nix.conf generation requires an explicit package; the
-                # NixOS path gets one from modules/nix.nix, this one doesn't.
+                # Sets the nix package explicitly because home-manager needs one to
+                # generate nix.conf on this path. The NixOS path takes its package from
+                # modules/nix.nix.
                 { nix.package = pkgs.nix; }
               ]
               ++ lib.optionals (host.class == "desktop") [
                 self.homeModules.desktop
                 inputs.niri.homeModules.niri
-                # Validate niri's config against the same cached nixpkgs
-                # package as the NixOS desktop module (desktop.nix).
+                # Uses the same niri package that the NixOS desktop module uses.
                 { programs.niri.package = pkgs.niri; }
               ]
               ++ lib.optionals (host.class == "wsl") [
-                # No systemd user manager to host opencode.slice.
+                # Disables the OpenCode resource limits because WSL hosts have no systemd
+                # user manager in which to run opencode.slice.
                 { dev.opencode.resourceLimits = false; }
               ]
               ++ lib.optionals (builtins.elem "work" host.tags) [ self.homeModules.work ]
-              # Per-host home overrides are optional.
+              # Adds the host's own home.nix file when the host has one.
               ++ lib.optionals (builtins.pathExists ./systems/${name}/home.nix) [ ./systems/${name}/home.nix ];
             }
           );

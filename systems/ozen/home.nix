@@ -1,6 +1,7 @@
-# WSL NAT networking. Mirrored mode shares one namespace with Windows, so
-# Windows Tailscale and WSL tailscaled fight over addresses and routes.
-# Set in C:\Users\kar\.wslconfig by hand; NixOS does not own it.
+# Uses NAT networking in WSL. The file C:\Users\kar\.wslconfig sets the
+# mode by hand, and NixOS does not manage that file. Mirrored networking
+# would share one network namespace with Windows. The Windows and WSL
+# Tailscale daemons would then contend for the same addresses and routes.
 { ... }: {
   # dev.gallant.local.enable = true;
   dev.albedo.enable = true;

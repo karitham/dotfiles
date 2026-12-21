@@ -1,14 +1,13 @@
-# Installs the albedo configuration this flake builds into a home: the MCP
-# servers, the shared skills, and the Exa key when the environment carries one.
-# An image with no home-manager runs it before the daemon starts
-# (./albedo-config.nix); a home home-manager manages needs none of it, because
-# its module (./albedo.nix) merges the same servers on activation.
+# Installs the MCP servers, the shared skills, and the Exa key from this
+# flake into a home directory. The script copies the Exa key only when
+# EXA_API_KEY is set in the environment. Hosts that use home-manager do not
+# run this script because the home-manager module merges the same servers
+# during activation.
 {
   lib,
   pkgs,
-  # The fragment to install unless the caller passes --fragment, and the skills
-  # to link unless the caller passes --skills. Both are store paths baked into
-  # the script, so it carries what it installs.
+  # Sets the default fragment and skills paths. The --fragment and --skills
+  # options override those defaults.
   fragment,
   skills ? null,
 }:
@@ -71,10 +70,12 @@ pkgs.writeShellApplication {
       printf '{}\n' > "$work/extensions.json"
     fi
 
-    # The declared servers and toggles win, and everything else albedo wrote —
-    # the servers it added itself, a server switched off in /mcp, its settings —
-    # stays. A server dropped from the flake keeps its entry, exactly as it does
-    # on a host home-manager merges for.
+    # Merges the fragment into the installed extensions.json. A key in the
+    # fragment replaces the same key in the installed file. Keys that the
+    # fragment does not define keep the values albedo wrote, including
+    # servers albedo added itself, servers a user turned off in /mcp, and the
+    # settings documents. A server that this flake no longer declares keeps
+    # its entry. Home-manager hosts behave the same way.
     jq --slurpfile f "$fragment" \
       '.mcp.servers = ((.mcp.servers // {}) * ($f[0].servers // {}))
        | .enabled = ((.enabled // {}) * ($f[0].enabled // {}))' \
@@ -83,16 +84,18 @@ pkgs.writeShellApplication {
     installed="$(jq -r '(.mcp.servers // {}) | keys | join(", ")' "$work/merged.json")"
     run mv -f "$work/merged.json" "$target"
 
-    # Exa reads its key from creds.json rather than from the environment, so one
-    # in this environment is copied in. The same function backs home-manager's
-    # activation (./albedo-exa-key.sh).
+    # Copies EXA_API_KEY into creds.json because Exa reads its key from that
+    # file and does not read the environment. The home-manager activation
+    # calls the same function in albedo-exa-key.sh.
     # shellcheck disable=SC1091
     source ${./albedo-exa-key.sh}
     albedo_exa_key "$creds" run
 
-    # One symlink per skill, so a skill added by hand stays and a skill that
-    # moved in the flake lands on the next run. A symlinked skills root was put
-    # there by home-manager and owns the directory.
+    # Creates one symbolic link for each skill. A skill that a user added by
+    # hand remains in place. The next run links a skill that moved in the
+    # flake. When the skills directory is itself a symbolic link,
+    # home-manager owns that directory. This script leaves that directory
+    # unchanged.
     if [ -n "$skills_root" ] && [ -d "$skills_root" ]; then
       if [ -L "$home/.agents/skills" ]; then
         printf 'albedo-seed: %s is a symlink, leaving the skills to it\n' "$home/.agents/skills"

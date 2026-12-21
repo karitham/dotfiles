@@ -1,7 +1,8 @@
-# Rex, the terminal multiplexer, through its own home-manager module: the `rex`
-# CLI with its terminfo entry, and the personal server as a `rex` user service.
-# The service keeps sessions alive between logins, and it is what a remote
-# client (the Windows app, or `rex -S HOST`) attaches to.
+# Connects Rex to its own home-manager module. The module installs the
+# rex CLI with its terminfo entry. The module also runs the personal server
+# as a user service. The service keeps sessions alive between logins. A
+# remote client attaches to the service: the Windows app, or a `rex -S HOST`
+# command.
 {
   config,
   inputs,
@@ -37,20 +38,23 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Rex's agent skill, vendored instead of installed by `rex skill setup`:
-    # modules/agents/skills/rex/SKILL.md is byte-identical to the stub that
-    # command writes (Rex 1.0.1, stub version 2), and ./skills.nix already links
-    # that tree into ~/.agents/skills for every agent. The stub carries no
-    # commands, only "run `rex __internal skill` and follow it", so it keeps
-    # describing the installed CLI as Rex is upgraded. Refresh the copy if Rex
-    # bumps its stub version: `HOME=$(mktemp -d) rex skill setup --agent codex`
-    # writes the current one. Because it is not installed by Rex, `rex skill
-    # setup --force` would overwrite the link; a switch puts it back.
+    # Vendors the agent skill instead of generating it with `rex skill setup`.
+    # The file skills/rex/SKILL.md matches the stub that `rex skill setup`
+    # writes for Rex 1.0.1 (stub version 2). The module skills.nix links the
+    # vendored copy into ~/.agents/skills. The stub carries no commands of
+    # its own. The stub tells the agent to run `rex __internal skill` and
+    # follow the output. The vendored copy therefore keeps describing the
+    # installed CLI as Rex moves forward. Refresh the copy when Rex bumps
+    # the stub version. A `HOME=$(mktemp -d) rex skill setup --agent codex`
+    # command writes the current stub. Rex did not install the vendored copy,
+    # so `rex skill setup --force` would overwrite the link. The next switch
+    # puts the link back.
     programs.rex = {
       enable = true;
 
-      # ~/.ssh/config is written by hand here, not by programs.ssh, so the guard
-      # would have nowhere to go. `rex terminfo setup` adds it to that file.
+      # Writes ~/.ssh/config by hand, so programs.ssh cannot host the rex
+      # terminfo guard. The `rex terminfo setup` command adds the entry to
+      # that file.
       sshGuard = false;
     };
 

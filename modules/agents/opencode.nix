@@ -1,7 +1,7 @@
-# OpenCode, the agent: the switch that turns it on, the wrapper that carries the
-# agent secrets, the resource-confined shell, and everything else it is given —
-# the agents and commands under ./opencode, the MCP servers from
-# `programs.mcp.servers` (./mcp.nix), and the settings that shape them.
+# Configures OpenCode. This module declares the enable option, the wrapper
+# that supplies the agent secrets, the resource-confined shell, the agents
+# and commands under ./opencode, the shared MCP servers from
+# programs.mcp.servers, and the settings for all of them.
 {
   config,
   lib,
@@ -11,14 +11,16 @@
 let
   cfg = config.dev.opencode;
 
-  # The agents' decrypted secrets (modules/agents/mcp.nix). The wrapper uses
-  # `[ -f ... ]` to skip if missing, so opencode always starts even on machines
-  # where sops can't decrypt.
+  # Points at the agents' decrypted secrets file from modules/agents/mcp.nix.
+  # The wrapper sources the file when the file exists and skips the file when
+  # it does not exist. OpenCode therefore starts on a machine where sops
+  # cannot decrypt the file.
   opencodeEnvFile = config.dev.agents.envFile;
 
-  # The shared persona core: pair's body here, and (plus a models tail)
-  # Albedo's direct persona. One voice in both harnesses; edit the core
-  # in ./persona/core.md, never copy it into a harness-specific file.
+  # Reads the shared persona core from ./persona/core.md. The pair agent in
+  # this module uses that core as its body. Albedo's direct persona uses the
+  # same core with a models tail. Edit persona/core.md when the persona
+  # changes. Do not copy the core into a file for one agent.
   personaCore = builtins.readFile ./persona/core.md;
 
   pairAgent = ''
@@ -37,21 +39,27 @@ let
 
   sliceName = "opencode.slice";
 
-  # systemd-run has to hand off the real binary on the same exec line; as a
-  # --scope it runs that command, it does not wrap a later one. The trailing
-  # space is load-bearing.
+  # Puts systemd-run on the same exec line as the real OpenCode binary. A
+  # --scope unit runs the command on its own line. systemd-run does not wrap
+  # a later command. The trailing space separates the prefix from the binary
+  # path, so the prefix must keep that space.
   systemdRunPrefix = lib.optionalString cfg.resourceLimits "${lib.getExe' pkgs.systemd "systemd-run"} --user --scope --quiet --same-dir --slice=${sliceName} -- ";
 
-  # Hand-written rather than makeWrapper: the systemd-run hand-off has to be the
-  # exec itself, and wrapProgram --run lines land before the final exec.
-  # Shell entrypoint for OpenCode 2's shell tool. Wraps the real shell in a
-  # systemd user scope so each tool command gets its own cgroup: a runaway is
-  # OOM-killed in isolation, and under CPU contention it yields to the rest of
-  # the system. Falls back to an unconfined shell when no user manager is
-  # reachable, so it cannot break machines without systemd.
+  # Serves as the shell entrypoint for OpenCode 2's shell tool. The script
+  # runs the real shell inside a systemd user scope, so each tool command
+  # runs in its own control group. The scope kills a runaway command with
+  # the out-of-memory killer while the command stays inside its own control
+  # group. Under CPU contention, the scope yields CPU time to the rest of the
+  # system. When no user manager is reachable, the script falls back to an
+  # unconfined shell, so OpenCode works on machines without systemd.
   #
-  # OPENCODE_SCOPED_SHELL pins the real shell to the same bash the opencode
-  # wrapper sets as $SHELL, so the two stay consistent.
+  # The variable OPENCODE_SCOPED_SHELL names the real shell inside the scope.
+  # The wrapper sets the same bash program as $SHELL, so the two values agree.
+  #
+  # This file writes the script by hand instead of using makeWrapper. The
+  # systemd-run hand-off must be the exec itself. Lines that wrapProgram adds
+  # with --run execute before the final exec, so wrapProgram cannot place the
+  # hand-off correctly.
   opencodeScopedShell = pkgs.writeShellApplication {
     name = "opencode-scoped-shell";
     runtimeInputs = [
@@ -64,8 +72,9 @@ let
     + builtins.readFile ./opencode/shell-scoped.sh;
   };
 
-  # The wrapper hides the package's own version, which home-manager reads to
-  # pick its V2 code path (programs.opencode.cli instead of tui).
+  # Wraps the OpenCode package. The wrapper hides the wrapped package's
+  # version. Home-manager reads that version and selects its V2 code path
+  # with programs.opencode.cli instead of the tui path.
   opencodePkg =
     pkg:
     pkgs.writeShellApplication {
@@ -111,7 +120,9 @@ in
     };
     modelAdversarial = lib.mkOption {
       type = lib.types.str;
-      # used to be glm but it's way too slow. I'd prefer to diversify but it is what it is
+      # Uses the same fast model as the other roles. The previous model, glm,
+      # was too slow for this role, and a different model here keeps the model
+      # pool varied.
       default = "opencode-go/deepseek-v4.1-flash";
     };
     plugins = lib.mkOption {
@@ -127,22 +138,23 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Run opencode in opencode.slice, whose memory, swap and process-count
-        limits contain anything the agent runs, including shell commands and MCP
-        servers. Set false on hosts without a systemd user manager, where the
-        slice cannot exist.
+        Run opencode in opencode.slice, whose memory, swap, and process-count
+        limits contain anything the agent runs, including shell commands and
+        MCP servers. Set false on hosts without a systemd user manager, where
+        the slice cannot exist.
       '';
     };
   };
 
   config = lib.mkIf cfg.enable {
-    # `programs.opencode.package` below already installs this wrapper, so it is
-    # not repeated in home.packages.
+    # Does not repeat the wrapper in home.packages. The setting
+    # programs.opencode.package below installs the wrapper.
 
-    # OCR config: single source of truth, reuses the opencode-go auth
-    # already present in ~/.local/share/opencode/auth.json. The api_key is
-    # resolved via api_key_cmd so no secret lands in the nix store.
-    # Endpoint + model verified against https://opencode.ai/docs/go/#endpoints
+    # Configures OCR with the opencode-go provider. The configuration reuses
+    # the opencode-go key from ~/.local/share/opencode/auth.json. The command
+    # in api_key_cmd reads that key when OCR runs, so no secret enters the
+    # Nix store. The endpoint and model match the values that
+    # https://opencode.ai/docs/go/#endpoints documents.
     home.file.".opencodereview/config.json".text = builtins.toJSON {
       provider = "opencode-go";
       custom_providers = {
@@ -155,36 +167,39 @@ in
       };
     };
 
-    # The V2 binary ships the built-in tools as native, model-facing tools
-    # (`codemode: false`); everything else is deferred behind Code Mode. This
-    # plugin flips the built-ins into Code Mode, so the model-facing list
-    # collapses to `execute`, `skill` and `subagent`, and every other tool is
-    # callable from inside a Code Mode program. It is discovered from the global
-    # `plugins/` directory; disable it per host with
+    # Moves the built-in tools behind Code Mode. The V2 binary ships the
+    # built-in tools as model-facing tools with codemode set to false. The
+    # binary defers every other tool behind Code Mode. This plugin removes
+    # the opt-outs, so execute, skill, subagent, and question remain on the
+    # model-facing list. OpenCode loads the plugin from the global plugins
+    # directory. A host disables the plugin with the setting
     # `settings.plugins = [ "-all-tools-codemode" ]`.
     xdg.configFile."opencode/plugins/all-tools-codemode.ts".source = ./opencode/plugins/all-tools-codemode.ts;
 
-    # opencode runs in a scope inside this slice, so everything it spawns (shell
-    # commands, MCP servers) inherits these limits. cgroup v2 applies a
-    # parent's ceiling to the whole subtree, which is what contains a runaway
-    # command: it is throttled and killed inside its own cgroup instead of the
-    # kernel OOM killer picking a victim elsewhere on the machine.
+    # Confines everything OpenCode spawns to this slice. A scope inside the
+    # slice runs OpenCode. Every shell command and MCP server that OpenCode
+    # spawns inherits the slice limits. Cgroup v2 applies a parent ceiling to
+    # the whole subtree. The kernel therefore throttles a runaway command and
+    # kills that command inside its own control group.
     #
-    # Sized for a 16G/16-core desktop. MemoryMax is the load-bearing one;
-    # MemoryHigh makes builds slow down rather than die. CPU/IO weights yield to
-    # interactive work under contention without capping throughput.
+    # The values suit a desktop with 16G of memory and 16 cores. MemoryMax
+    # kills a runaway command. MemoryHigh slows a build down instead of
+    # killing it. CPUWeight and IOWeight yield CPU and IO time to interactive
+    # work during contention. Neither weight caps throughput.
     #
-    # Keys are systemd's own: on a slice unit the resource-control directives live
-    # in [Slice]. Anything that isn't a declared home-manager option lands in the
-    # unit verbatim, so a made-up `sliceConfig` key would render as a literal
-    # `[sliceConfig]` section that systemd ignores.
+    # The keys are systemd resource-control directives. On a slice unit,
+    # those directives belong in the [Slice] section. A key that home-manager
+    # does not declare lands in the unit exactly as written. An invented
+    # sliceConfig key would therefore produce a literal [sliceConfig]
+    # section. Systemd ignores that section.
     systemd.user.slices.opencode = lib.mkIf cfg.resourceLimits {
       Unit.Description = "OpenCode Slice";
       Slice = {
         MemoryMax = "8G";
         MemoryHigh = "6G";
         MemorySwapMax = "2G";
-        # Bound fork bombs; nix builds need nowhere near this.
+        # Limits the number of tasks so that a fork bomb cannot consume the
+        # machine. Nix builds need far fewer tasks than this ceiling allows.
         TasksMax = "8192";
         CPUWeight = "50";
         IOWeight = "50";
@@ -200,9 +215,10 @@ in
           lib.filterAttrs (n: v: v == "regular" && lib.hasSuffix ".md" n) (builtins.readDir ./opencode/commands)
         )
       );
-      # Every agent file under ./opencode/agents, plus pair composed
-      # above from the shared persona core (its file no longer lives in
-      # that directory; pairAgent in the let block is the only pair).
+      # Declares every agent file under ./opencode/agents and adds the pair
+      # agent. The let binding pairAgent above builds pair from the shared
+      # persona core. No pair file exists in ./opencode/agents. pairAgent is
+      # therefore the only definition of pair.
       agents =
         (lib.mapAttrs' (name: _: lib.nameValuePair (lib.removeSuffix ".md" name) (./opencode/agents + "/${name}")) (
           lib.filterAttrs (n: v: v == "regular" && lib.hasSuffix ".md" n) (builtins.readDir ./opencode/agents)
@@ -216,7 +232,8 @@ in
       settings = {
         lsp = false;
         default_agent = "pair";
-        # Run tool commands in a systemd user scope (see opencodeScopedShell).
+        # Runs tool commands in a systemd user scope. The binding
+        # opencodeScopedShell above defines that scope.
         shell = lib.getExe opencodeScopedShell;
         agents = {
           pair.model = cfg.modelSmart;
@@ -285,7 +302,7 @@ in
           }
           {
             action = "external_directory";
-            resource = "~/*"; # yolo.
+            resource = "~/*"; # Allow access anywhere under the home directory.
             effect = "allow";
           }
           {

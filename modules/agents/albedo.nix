@@ -1,6 +1,7 @@
-# Albedo, through its own home-manager module: the client package, the daemon as
-# a user service, and the MCP servers every agent shares (./servers.nix), which
-# that module merges into $ALBEDO_HOME/extensions.json on activation.
+# Installs Albedo through its own home-manager module. The module installs
+# the client package and runs the daemon as a user service. During
+# activation the module merges the shared MCP servers from servers.nix into
+# extensions.json.
 {
   config,
   inputs,
@@ -18,9 +19,10 @@ let
     pkgs.jq
   ];
 
-  # Fingerprint of the secrets the running daemon was started with. The daemon
-  # reads its environment once, at exec, so a rotated token only reaches it
-  # through a restart; this tells an activation whether the file really changed.
+  # Stores the hash of the secrets file that the running daemon used when it
+  # started. During activation, this module compares the current hash with
+  # the stored hash. A rewrite with identical contents therefore does not
+  # look like a token rotation.
   envFingerprint = "${config.xdg.stateHome}/albedo/mcp-environment.sha256";
 in
 {
@@ -31,21 +33,21 @@ in
   config = lib.mkIf albedo.enable {
     programs.albedo.enable = true;
 
-    # ./servers.nix declares every server once, for every agent: the module
-    # reads a token from an `Authorization = "Bearer {env:TOKEN}"` header as its
-    # own bearerTokenEnvVar, so the secret-bearing servers need no second,
-    # albedo-shaped copy here.
+    # Uses servers.nix as the single declaration of every server for every
+    # agent. The Albedo module reads a token from an
+    # Authorization = "Bearer {env:TOKEN}" header and records the token
+    # name in bearerTokenEnvVar. The secret-bearing servers therefore need
+    # no second Albedo-shaped declaration in this file.
     services.albedo = {
       enable = true;
       enableMcpIntegration = true;
 
-      # Every host that runs the agent also serves it: the web gateway is how
-      # a phone or another machine reaches this daemon. It listens on loopback
-      # alone and tailscale serve publishes it on the machine's MagicDNS name,
-      # so the browser gets an https origin (notifications and the clipboard
-      # need one) and nothing else can reach the listener. HTTPS certificates
-      # have to be on for the tailnet. A host without a tailnet sets this false
-      # and shrinks bindURL/allowedNetworks to whatever it should serve.
+      # Listens on loopback. The command tailscale serve publishes that
+      # listener under this machine's MagicDNS name, which gives the browser
+      # an https origin. Notifications and the clipboard need an https origin,
+      # and no other client can reach the loopback listener. A host without
+      # a tailnet sets tailnetHttps to false and sets bindURL and
+      # allowedNetworks to the addresses that the host should serve.
       web = {
         enable = lib.mkDefault true;
         bindURL = lib.mkDefault "http://127.0.0.1:4317";
@@ -53,12 +55,12 @@ in
       };
     };
 
-    # The daemon reads its environment once, at exec: a shell that has the
-    # secrets is not enough, so the service gets the decrypted dotenv file
-    # instead of the wrapper that used to source it. sops-nix writes that file at
-    # login, so the daemon waits for it; the file is required rather than
-    # optional, because a daemon started without it connects none of the servers
-    # that name a token and says so per server, long after the mistake.
+    # Gives the service the decrypted dotenv file because the daemon reads its
+    # environment once when it starts. A shell that holds the secrets cannot
+    # pass them to the already-running daemon. The unit waits for
+    # sops-nix.service because sops-nix writes the file at login. Nix
+    # requires the file. Without it, the daemon connects to no server that
+    # names a token and reports an error for each such server.
     systemd.user.services.albedo = lib.mkIf cfg.sops.enable {
       Unit = {
         Wants = [ "sops-nix.service" ];
@@ -67,11 +69,13 @@ in
       Service.EnvironmentFile = "${cfg.envFile}";
     };
 
-    # sops-nix rewrites the dotenv on every activation, and systemd only notices
-    # a unit whose text changed, so nothing would restart the daemon after a
-    # token is rotated. Restart it here instead, and only when the contents
-    # differ from what it was started with, so an unchanged file does not
-    # interrupt a turn. The fingerprint is a hash, so no secret is copied.
+    # Restarts the daemon in this activation when the decrypted secrets change.
+    # sops-nix rewrites the dotenv file on every activation, and systemd
+    # restarts a unit only when the unit text changes. A rotated token would
+    # otherwise never reach the running daemon. This activation compares the
+    # file contents with the fingerprint file and restarts the daemon only
+    # after a change, so an unchanged file does not interrupt a turn. The
+    # fingerprint file contains a hash rather than a secret.
     home.activation.albedoEnvFingerprint = lib.mkIf cfg.sops.enable (
       lib.hm.dag.entryAfter [ "writeBoundary" "sops-nix" ] ''
         (
@@ -88,8 +92,8 @@ in
           current="$(sha256sum "$env_file" | cut -d' ' -f1)"
           if [ "$current" != "$(cat "$fingerprint" 2>/dev/null || true)" ]; then
             (umask 077 && printf '%s\n' "$current" > "$fingerprint")
-            # Restarts only a running daemon; otherwise the next start reads the
-            # new file anyway.
+            # Uses try-restart, which does nothing when the daemon is stopped.
+            # The next start reads the new secrets file.
             ${config.systemd.user.systemctlPath} --user try-restart albedo.service ||
               warnEcho "albedo did not restart; restart it to pick up the new secrets."
           fi
@@ -98,19 +102,20 @@ in
       ''
     );
 
-    # The direct persona: the shared persona core (./persona/core.md,
-    # also the body of OpenCode's pair agent) plus the generic Albedo
-    # models tail, kept here so a rebuild carries it; the daemon imports
-    # it from the conventional personas directory on reload. The
-    # upf-specific direct persona stays local to this machine and is
-    # not managed here.
+    # Writes the direct persona from the shared persona core in
+    # persona/core.md and the Albedo models tail in
+    # albedo/personas/direct-models.md. The same core forms the body of
+    # OpenCode's pair agent. The daemon imports this persona from
+    # ~/.albedo/personas/ when the user reloads personas. This module does
+    # not manage the upf-specific direct persona on this machine.
     home.file.".albedo/personas/direct.md".text =
       builtins.readFile ./persona/core.md + "\n" + builtins.readFile ./albedo/personas/direct-models.md;
 
-    # Exa reads its key from creds.json rather than from the environment, and
-    # creds.json is albedo's own file (the module only manages the settings
-    # documents), so the key from the decrypted secrets is copied in. A subshell,
-    # so sourcing the secrets stays out of every other activation entry.
+    # Copies the Exa key from the decrypted secrets into creds.json. Exa
+    # reads its key from that file and does not read the environment. The
+    # Albedo module manages the settings documents and does not manage
+    # creds.json. This activation runs in a subshell so that sourcing the
+    # secrets does not affect the other activation steps.
     home.activation.albedoExaKey = lib.mkIf cfg.sops.enable (
       lib.hm.dag.entryAfter [ "writeBoundary" "sops-nix" ] ''
         (

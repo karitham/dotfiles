@@ -1,10 +1,12 @@
-# Albedo's shape for the shared servers (./servers.nix) where home-manager
-# does not run (./albedo-config.nix).
+# Converts each shared server from servers.nix into the format that Albedo
+# uses. Image hosts without home-manager need this conversion.
 { lib }:
 let
-  # A token named inside the header, as every other client spells it. Albedo has
-  # no header templating, so the header becomes the bearerTokenEnvVar it reads
-  # from the daemon's environment and stops being a header.
+  # Matches the `Bearer {env:TOKEN}` spelling that other clients accept in
+  # the Authorization header. Albedo does not expand header values. Albedo
+  # reads the token name from bearerTokenEnvVar and takes the token value
+  # from the daemon's environment. The conversion therefore moves the token
+  # out of the header.
   bearerPattern = "[Bb]earer [{]env:([A-Za-z_][A-Za-z0-9_]*)[}]";
   isBearer = value: builtins.isString value && builtins.match bearerPattern value != null;
   bearer =
@@ -26,9 +28,11 @@ in
     server:
     let
       token = bearer server;
-      # Everything the header carried moves to bearerTokenEnvVar, so the one
-      # header albedo cannot send as written is the one it drops. It has no
-      # OAuth settings either: it starts its own sign-in when asked.
+      # Removes the Authorization header because bearerTokenEnvVar now carries
+      # the token. Albedo cannot send the header in its written form because
+      # it has no header templating. The conversion also removes the oauth
+      # settings. Albedo starts its own sign-in flow when a user asks, so
+      # those settings have no effect in the rendered server.
       headers = removeAttrs (server.headers or { }) (lib.optional (token != null) token.name);
     in
     lib.filterAttrs (_: value: value != null && value != [ ] && value != { }) (

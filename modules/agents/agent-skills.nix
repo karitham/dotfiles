@@ -1,17 +1,17 @@
-# The agent skills every agent shares, as one directory. OpenCode and albedo
-# both read the portable ~/.agents/skills, so it is built once here and linked
-# in by whichever install delivers it: home-manager (./skills.nix) or an image
-# (./albedo-config.nix).
+# Builds the skills that every agent shares as a single directory.
+# skills.nix links that directory into home-manager homes. The image
+# configuration links the same directory into image homes.
 { pkgs, self' }:
-# symlinkJoin merges directory contents, so each skill must sit in its own
-# subdirectory; a SKILL.md at the root shadows every other skill.
+# Puts each skill in its own subdirectory because symlinkJoin merges the
+# directories in its paths. A SKILL.md file at the root would hide every
+# other skill.
 pkgs.symlinkJoin {
   name = "agent-skills";
   paths = [
     ./skills
-    # GoogleChrome's Modern Web Guidance is built as a skill directory rather
-    # than vendored (../../pkgs/modern-web-guidance): it carries the guides it
-    # reads and the CLI its SKILL.md runs, so it needs no PATH entry.
+    # Uses the built modern-web-guidance package from pkgs/modern-web-guidance
+    # instead of a vendored copy. The package contains the guides and the
+    # command-line program that its SKILL.md uses.
     (pkgs.linkFarm "modern-web-guidance-skill" [
       {
         name = "modern-web-guidance";

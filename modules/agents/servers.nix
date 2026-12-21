@@ -1,11 +1,13 @@
-# MCP servers shared by every agent on a host, in home-manager's
-# `programs.mcp.servers` shape. ./mcp.nix feeds them to `programs.mcp`;
-# ./albedo-config.nix renders the same set into the image config.
-# Albedo reads `type` as written; opencode recomputes it.
+# Declares the MCP servers that every agent on a host shares. The
+# declarations use home-manager's programs.mcp.servers format. The module
+# mcp.nix passes the set to programs.mcp. The file albedo-config.nix renders
+# the same set into the image configuration. Albedo reads the type field as
+# written. OpenCode computes the type field itself.
 {
   lib,
-  # Include servers that need a secret. Hosts without secrets keep them
-  # declared and switched off.
+  # Omits the secret-bearing servers when secretServers is false. A host
+  # without secrets therefore declares the servers that need no secret and
+  # does not declare the others.
   secretServers ? true,
 }:
 {

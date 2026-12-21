@@ -1,5 +1,7 @@
-# Shared MCP servers (./servers.nix) for home-manager hosts: the secrets
-# they read and the `programs.mcp` declaration both agents consume.
+# Declares the shared MCP servers for home-manager hosts. The file
+# servers.nix contains the server set. This module declares the decrypted
+# secrets file and passes the set to programs.mcp. Both agents read
+# programs.mcp.servers.
 {
   config,
   inputs,
@@ -25,7 +27,7 @@ in
       enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "This host has a .sops.yaml key, so agent secrets decrypt. Off drops secret-bearing servers.";
+        description = "This host has a .sops.yaml key, so agent secrets decrypt. Turn it off to drop the servers that need a secret.";
       };
     };
 
@@ -39,7 +41,7 @@ in
     secretServers = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Include servers that need a secret. Hosts without secrets keep them declared, switched off.";
+      description = "Include the servers that need a secret. Turn it off and a host without secrets declares the remaining servers.";
     };
   };
 

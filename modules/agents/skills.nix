@@ -1,5 +1,5 @@
-# OpenCode and albedo both discover the portable Agent Skills directory,
-# ~/.agents/skills, so it is linked once here for every agent.
+# Links the shared skills directory into ~/.agents/skills. OpenCode and
+# Albedo both discover skills in that directory.
 {
   config,
   lib,
